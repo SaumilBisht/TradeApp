@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model profiles {
+  user_id    String   @id @default(uuid())
+  full_name  String
+  email      String   @unique
+  pan_number String?
+  password   String 
+
+  wallets    wallets[]
+  watchlist  watchlist[]
+  transactions transactions[]
+  portfolio  portfolio[]
+}
+
+model wallets {
+  id         String   @id @default(uuid())
+  user_id    String
+  balance    Float
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user       profiles @relation(fields: [user_id], references: [user_id])
+}
+
+model watchlist {
+  id         String   @id @default(uuid())
+  user_id    String
+  product_id String
+  created_at DateTime @default(now())
+
+  user       profiles  @relation(fields: [user_id], references: [user_id])
+  product    products  @relation(fields: [product_id], references: [id])
+}
+
+model products {
+  id            String   @id @default(uuid())
+  name          String
+  symbol        String
+  category      String
+  price_per_unit Float
+
+  // Relations
+  watchlist     watchlist[]
+  transactions  transactions[]
+  portfolio     portfolio[]
+}
+
+model transactions {
+  id             String   @id @default(uuid())
+  user_id        String
+  product_id     String
+  transaction_type String
+  units          Float
+
+  user           profiles  @relation(fields: [user_id], references: [user_id])
+  product        products  @relation(fields: [product_id], references: [id])
+}
+
+model portfolio {
+  id            String   @id @default(uuid())
+  user_id       String
+  product_id    String
+  total_units   Float
+  average_price Float
+
+  user           profiles  @relation(fields: [user_id], references: [user_id])
+  product        products  @relation(fields: [product_id], references: [id])
+}
